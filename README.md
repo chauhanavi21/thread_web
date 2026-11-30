@@ -122,7 +122,7 @@ npm run build
 npm run test:e2e
 ```
 
-The API suite has **54 tests** against real HTTP requests and SQLite, including stock rollback, competing online/counter/pickup purchases, receipt retries, revoked staff access, inventory notifications, returns, inspection, refunds, exact-deadline expiry, and pickup recovery from a new server process. The **16 Chromium browser tests** cover desktop and phone viewports, including returns/exchanges, live counter inventory, pickup lost-response recovery, collection/payment across separate customer/staff browser sessions, configurable pickup policy and cancellation. Phone checks use emulation, not a physical device.
+The API suite has **56 tests** against real HTTP requests and SQLite, including stock rollback, competing online/counter/pickup purchases, receipt retries, revoked staff access, inventory notifications, returns, inspection, refunds, exact-deadline expiry, pickup recovery from a new server process, and responsive photo delivery. The **16 Chromium browser tests** cover desktop and phone viewports, including returns/exchanges, live counter inventory, pickup lost-response recovery, collection/payment across separate customer/staff browser sessions, configurable pickup policy and cancellation. Phone checks use emulation, not a physical device.
 
 Tests create temporary databases and use dedicated ports **4400** (API) and **5417** (site); they do not open the shop's database or reuse running servers. CI runs the API suite on Windows and Ubuntu, plus the production build and browser workflows on Ubuntu.
 
@@ -234,7 +234,7 @@ Signing in as an admin takes you to `/admin`. More admins can be made from the C
 | GET, PUT | `/api/admin/settings` | Unknown keys are rejected |
 | POST | `/api/admin/uploads` | Raw image bytes with an `image/jpeg`, `image/png` or `image/webp` content type, up to 5 MB. The file header is checked. Returns `{ url }` |
 
-Uploaded photos are stored in `backend/data/uploads/` and served from `/api/uploads/`.
+Uploaded photos are stored in `backend/data/uploads/` and served from `/api/uploads/`. Responsive WebP versions are available under `/api/uploads/responsive-v1/<filename>/<width>.webp`. The API generates them on demand and caches the files in `backend/data/upload-variants/`. The originals are sufficient for a backup.
 
 Errors come back as `{ "error": "message" }` with a matching status code.
 
@@ -243,6 +243,7 @@ Errors come back as `{ "error": "message" }` with a matching status code.
 75 products: 30 for women, 26 for men and 19 accessories, from t-shirts and hoodies to jeans, dresses, knitwear, jackets, caps, bags and scarves. The first 25 are the launch range (`backend/src/seedData.js`) and the other 50 were added as a second batch (`backend/src/seedBatch2.js`). Each batch is applied once per database and recorded, so a product you delete in the admin does not come back when the API restarts.
 
 - **Photos.** 20 of the launch products have a photo in `frontend/public/images/products/<slug>.jpg`, from [Unsplash](https://unsplash.com) (free to use under the Unsplash licence). Some are close matches rather than exact: the trench coat is a blue coat, the cropped hoodie is a yellow set, the tote is a wicker bag and the sweater is a crochet poncho. Each product stores the URL of its photo, so the simplest way to change one is to upload a new one in the product editor. The 50 newer products have no photo yet and show the drawn garment until you add one.
+- After changing a bundled photo, run `npm run prepare:photos` from `backend` and commit the updated manifest and WebP assets. Vite serves the versioned assets with a one-year immutable cache. Set the same cache policy for `/images/responsive/` when serving the build from another static host.
 - **Fallback drawings.** A product with no photo shows a garment drawn as an SVG in the chosen colour (`GarmentDrawing.jsx`), lit and textured so it reads as cloth. Any product without a photo uses it, which today is the 50 new products and five of the launch ones. Upload a photo in the admin and it replaces the drawing.
 - **Colour swatches and photos.** A photo shows one fixed colour, so choosing a different swatch does not recolour it. The swatch still chooses the right colour and size for your bag, and the product page says the photo is for illustration.
 
