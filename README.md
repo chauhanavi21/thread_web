@@ -43,6 +43,7 @@ The design follows Dribbble fashion e-commerce references: warm cream paper, nea
 **Browse**
 - Three departments (Women, Men, Accessories) and a filter by garment type, such as jeans, hoodies or dresses, with a count next to each.
 - Free-text search over name, type, department and description.
+- Choose a size, colour, or both to see pieces with a matching variant in stock. Open a result to preselect its available size and colour. The shop updates those results as inventory changes.
 - Sort by featured, top rated, price (either way) or name. Filters live in the URL, so a filtered page can be shared or bookmarked.
 - A "See what's new" slider that works by touch swipe, trackpad or the arrow buttons.
 
@@ -122,7 +123,7 @@ npm run build
 npm run test:e2e
 ```
 
-The API suite has **56 tests** against real HTTP requests and SQLite, including stock rollback, competing online/counter/pickup purchases, receipt retries, revoked staff access, inventory notifications, returns, inspection, refunds, exact-deadline expiry, pickup recovery from a new server process, and responsive photo delivery. The **22 Chromium browser tests** cover desktop and emulated phone viewports, including returns/exchanges, live counter inventory, pickup lost-response recovery, collection/payment across separate customer/staff browser sessions, configurable pickup policy, cancellation, and responsive photo loading and replacement.
+The API suite has **58 tests** against real HTTP requests and SQLite, including exact variant filters, stock rollback, competing online/counter/pickup purchases, receipt retries, revoked staff access, inventory notifications, returns, inspection, refunds, exact-deadline expiry, pickup recovery from a new server process, and responsive photo delivery. The **24 Chromium browser tests** cover desktop and emulated phone viewports, including shared shop filters after a counter sellout, returns/exchanges, pickup lost-response recovery, collection/payment across separate customer/staff browser sessions, configurable pickup policy, cancellation, and responsive photo loading and replacement.
 
 Tests create temporary databases and use dedicated ports **4400** (API) and **5417** (site); they do not open the shop's database or reuse running servers. CI runs the API suite on Windows and Ubuntu, plus the production build and browser workflows on Ubuntu.
 
@@ -193,8 +194,8 @@ Signing in as an admin takes you to `/admin`. More admins can be made from the C
 | Method | Path | Notes |
 | --- | --- | --- |
 | GET | `/api/health` | `{ ok: true }` |
-| GET | `/api/products` | Query: `category`, `type`, `q`, `sort` (`featured`, `rating`, `price-asc`, `price-desc`, `name`), `featured=1`. Each product includes its `variants` |
-| GET | `/api/products/meta` | Types per department, with counts |
+| GET | `/api/products` | Supports `category`, `type`, `q`, `sort` (`featured`, `rating`, `price-asc`, `price-desc`, `name`), and `featured=1`. When supplied, `size` and `color` must match the same in-stock variant. Each product includes its `variants`. |
+| GET | `/api/products/meta` | Types per department with counts, plus size and colour options for visible products |
 | GET | `/api/products/:slug` | One product plus up to 4 `related` products |
 | GET | `/api/inventory/events` | Public server-sent events contain only an inventory version; connected pages refetch public product data |
 | POST | `/api/auth/register` | `{ name, email, password }` (password at least 8 characters). Returns `{ token, user }` |
