@@ -7,11 +7,13 @@ const gridPhotoSizes = '(min-width: 1320px) 292px, (min-width: 1024px) calc((100
 
 /**
  * Product tile: portrait picture, name and price on one row, the type underneath, colour dots, and an
- * "Add to cart" pill. The pill takes you to the product page, because a size has to be chosen first.
+ * "Add to cart" pill. A catalog match carries the available size and colour to the product page.
  */
-export default function ProductCard({ product, className = '', photoSizes = gridPhotoSizes, photoPriority = false }) {
-  const [color, setColor] = useState(product.colors[0]);
-  const to = `/product/${product.slug}`;
+export default function ProductCard({ product, matchingVariant, className = '', photoSizes = gridPhotoSizes, photoPriority = false }) {
+  const [colorName, setColorName] = useState('');
+  const color = product.colors.find((item) => item.name === (matchingVariant?.color ?? colorName)) ?? product.colors[0];
+  const selection = matchingVariant ? '?' + new URLSearchParams({ size: matchingVariant.size, color: matchingVariant.color }) : '';
+  const to = `/product/${product.slug}${selection}`;
 
   return (
     <article className={`group flex h-full flex-col ${className}`}>
@@ -40,27 +42,30 @@ export default function ProductCard({ product, className = '', photoSizes = grid
         </div>
         <p className="mt-0.5 text-xs capitalize text-brand-500">{product.type.replace(/-/g, ' ')}</p>
 
-        {/* The dot is 16px, but its button is 32px so it is easy to hit with a thumb. */}
-        <ul className="-mx-2 mt-0.5 flex flex-wrap items-center" aria-label="Available colours">
-          {product.colors.slice(0, 6).map((c) => (
-            <li key={c.name}>
-              <button
-                type="button"
-                title={c.name}
-                aria-label={c.name}
-                aria-pressed={c.name === color.name}
-                onClick={() => setColor(c)}
-                className="grid h-8 w-8 place-items-center"
-              >
-                <span
-                  className={`block h-4 w-4 rounded-full border border-black/15 transition ${c.name === color.name ? 'outline outline-1 outline-offset-2 outline-brand-900' : 'group-hover:scale-100 hover:scale-125'}`}
-                  style={{ backgroundColor: c.hex }}
-                />
-              </button>
-            </li>
-          ))}
-          {product.colors.length > 6 && <li className="px-1 text-xs text-brand-500">+{product.colors.length - 6}</li>}
-        </ul>
+        {matchingVariant ? (
+          <p className="mt-0.5 flex min-h-8 items-center text-xs text-brand-700">{matchingVariant.color} · {matchingVariant.size} in stock</p>
+        ) : (
+          <ul className="-mx-2 mt-0.5 flex flex-wrap items-center" aria-label="Available colours">
+            {product.colors.slice(0, 6).map((c) => (
+              <li key={c.name}>
+                <button
+                  type="button"
+                  title={c.name}
+                  aria-label={c.name}
+                  aria-pressed={c.name === color.name}
+                  onClick={() => setColorName(c.name)}
+                  className="grid h-8 w-8 place-items-center"
+                >
+                  <span
+                    className={`block h-4 w-4 rounded-full border border-black/15 transition ${c.name === color.name ? 'outline outline-1 outline-offset-2 outline-brand-900' : 'group-hover:scale-100 hover:scale-125'}`}
+                    style={{ backgroundColor: c.hex }}
+                  />
+                </button>
+              </li>
+            ))}
+            {product.colors.length > 6 && <li className="px-1 text-xs text-brand-500">+{product.colors.length - 6}</li>}
+          </ul>
+        )}
 
         <Link
           to={to}
