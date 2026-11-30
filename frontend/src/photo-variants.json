@@ -1,0 +1,214 @@
+{
+  "catalog": {
+    "/images/products/boxy-pocket-tee.jpg": {
+      "base": "/images/responsive/boxy-pocket-tee.a5654970413ac85f",
+      "widths": [
+        160,
+        320,
+        480,
+        720,
+        900
+      ]
+    },
+    "/images/products/canvas-tote.jpg": {
+      "base": "/images/responsive/canvas-tote.e550d3a096477cb6",
+      "widths": [
+        160,
+        320,
+        480,
+        720,
+        900
+      ]
+    },
+    "/images/products/chunky-knit-sweater.jpg": {
+      "base": "/images/responsive/chunky-knit-sweater.9ea83d463fe8b33e",
+      "widths": [
+        160,
+        320,
+        480,
+        720,
+        900
+      ]
+    },
+    "/images/products/classic-trench.jpg": {
+      "base": "/images/responsive/classic-trench.32e36171f8b12201",
+      "widths": [
+        160,
+        320,
+        480,
+        720,
+        900
+      ]
+    },
+    "/images/products/coach-jacket.jpg": {
+      "base": "/images/responsive/coach-jacket.ed2a367bb51b75cd",
+      "widths": [
+        160,
+        320,
+        480,
+        720,
+        900
+      ]
+    },
+    "/images/products/cropped-hoodie.jpg": {
+      "base": "/images/responsive/cropped-hoodie.aeb1738f7067a016",
+      "widths": [
+        160,
+        320,
+        480,
+        720,
+        900
+      ]
+    },
+    "/images/products/dad-cap.jpg": {
+      "base": "/images/responsive/dad-cap.49f35258bcc24137",
+      "widths": [
+        160,
+        320,
+        480,
+        720,
+        900
+      ]
+    },
+    "/images/products/essential-crew-tee.jpg": {
+      "base": "/images/responsive/essential-crew-tee.2ef6a785d798f71c",
+      "widths": [
+        160,
+        320,
+        480,
+        720,
+        900
+      ]
+    },
+    "/images/products/heavyweight-hoodie.jpg": {
+      "base": "/images/responsive/heavyweight-hoodie.7f34fbe378e81619",
+      "widths": [
+        160,
+        320,
+        480,
+        720,
+        900
+      ]
+    },
+    "/images/products/linen-camp-shirt.jpg": {
+      "base": "/images/responsive/linen-camp-shirt.2b80a35ed5f8d0eb",
+      "widths": [
+        160,
+        320,
+        480,
+        720,
+        900
+      ]
+    },
+    "/images/products/oxford-button-down.jpg": {
+      "base": "/images/responsive/oxford-button-down.c2c2049232fd95b2",
+      "widths": [
+        160,
+        320,
+        480,
+        720,
+        900
+      ]
+    },
+    "/images/products/pleated-midi-skirt.jpg": {
+      "base": "/images/responsive/pleated-midi-skirt.32c97039b6ed7a6e",
+      "widths": [
+        160,
+        320,
+        480,
+        720,
+        900
+      ]
+    },
+    "/images/products/rib-beanie.jpg": {
+      "base": "/images/responsive/rib-beanie.b7c27347af3da267",
+      "widths": [
+        160,
+        320,
+        480,
+        720,
+        900
+      ]
+    },
+    "/images/products/satin-slip-dress.jpg": {
+      "base": "/images/responsive/satin-slip-dress.55fc4e791600c46a",
+      "widths": [
+        160,
+        320,
+        480,
+        720,
+        900
+      ]
+    },
+    "/images/products/shirt-dress.jpg": {
+      "base": "/images/responsive/shirt-dress.76abf09b05526bc8",
+      "widths": [
+        160,
+        320,
+        480,
+        720,
+        900
+      ]
+    },
+    "/images/products/slim-tapered-jeans.jpg": {
+      "base": "/images/responsive/slim-tapered-jeans.3fa04b869c0a4209",
+      "widths": [
+        160,
+        320,
+        480,
+        720,
+        900
+      ]
+    },
+    "/images/products/straight-fit-jeans.jpg": {
+      "base": "/images/responsive/straight-fit-jeans.4eb4f13c7b1c6d3d",
+      "widths": [
+        160,
+        320,
+        480,
+        720,
+        900
+      ]
+    },
+    "/images/products/wide-leg-jeans.jpg": {
+      "base": "/images/responsive/wide-leg-jeans.4a64a1e68c0b4ea3",
+      "widths": [
+        160,
+        320,
+        480,
+        720,
+        900
+      ]
+    },
+    "/images/products/wrap-midi-dress.jpg": {
+      "base": "/images/responsive/wrap-midi-dress.47c9a21b9fddfab7",
+      "widths": [
+        160,
+        320,
+        480,
+        720,
+        900
+      ]
+    },
+    "/images/products/zip-through-hoodie.jpg": {
+      "base": "/images/responsive/zip-through-hoodie.6fb5057647d8f1ad",
+      "widths": [
+        160,
+        320,
+        480,
+        720,
+        900
+      ]
+    }
+  },
+  "uploads": {
+    "prefix": "/api/uploads/responsive-v1",
+    "widths": [
+      160,
+      320,
+      480,
+      720,
+      1080
+    ]
+  }
+}

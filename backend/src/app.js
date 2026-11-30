@@ -5,7 +5,9 @@ import productsRouter from './routes/products.js';
 import authRouter from './routes/auth.js';
 import ordersRouter from './routes/orders.js';
 import siteRouter from './routes/site.js';
-import adminRouter, { UPLOAD_DIR } from './routes/admin.js';
+import adminRouter from './routes/admin.js';
+import uploadVariants, { UPLOAD_DIR } from './routes/uploadVariants.js';
+import { uploadVariantPrefix } from './imageEncoding.js';
 import { adminReturnsRouter, customerReturnsRouter } from './routes/returns.js';
 import counterSalesRouter from './routes/counterSales.js';
 import inventoryRouter from './routes/inventory.js';
@@ -15,6 +17,8 @@ import { expirePickupReservations } from './pickup.js';
 export const app = express();
 app.disable('x-powered-by');
 app.use(cors({ origin: (process.env.CORS_ORIGIN || 'http://localhost:5173').split(',') }));
+app.use(uploadVariantPrefix, uploadVariants);
+app.use('/api/uploads', express.static(UPLOAD_DIR, { index: false, maxAge: '7d', immutable: true, setHeaders: (res) => res.set('X-Content-Type-Options', 'nosniff') }));
 app.use(express.json({ limit: '50kb' }));
 // Expire holds before answering reads or attempting any stock mutation.
 app.use('/api', (_req, _res, next) => { expirePickupReservations(); next(); });
@@ -30,8 +34,6 @@ app.use('/api/returns', customerReturnsRouter);
 app.use('/api/admin/returns', adminReturnsRouter);
 app.use('/api/site', siteRouter);
 app.use('/api/admin', adminRouter);
-app.use('/api/uploads', express.static(UPLOAD_DIR, { index: false, maxAge: '7d', immutable: true, setHeaders: (res) => res.set('X-Content-Type-Options', 'nosniff') }));
-
 app.use('/api', (_req, _res, next) => next(new HttpError(404, 'Not found.')));
 
 // eslint-disable-next-line no-unused-vars
