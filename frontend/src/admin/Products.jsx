@@ -78,7 +78,7 @@ export default function Products() {
                 <td className="px-4 py-2.5">
                   <Link to={`/admin/products/${p.id}`} className="flex items-center gap-3 hover:text-accent-600">
                     <span className="w-10 shrink-0 overflow-hidden rounded-lg">
-                      <ProductImage image={p.image} type={p.type} color={p.colors[0]?.hex} name="" ratio="aspect-[4/5]" />
+                      <ProductImage image={p.image} type={p.type} color={p.colors[0]?.hex} name="" sizes="40px" />
                     </span>
                     <span className="min-w-0">
                       <span className="block truncate font-medium">{p.name}</span>

@@ -3,11 +3,13 @@ import { Link } from 'react-router-dom';
 import { money } from '../api.js';
 import ProductImage from './ProductImage.jsx';
 
+const gridPhotoSizes = '(min-width: 1320px) 292px, (min-width: 1024px) calc((100vw - 152px) / 4), (min-width: 768px) calc((100vw - 96px) / 3), (min-width: 640px) calc((100vw - 72px) / 2), calc((100vw - 48px) / 2)';
+
 /**
  * Product tile: portrait picture, name and price on one row, the type underneath, colour dots, and an
  * "Add to cart" pill. The pill takes you to the product page, because a size has to be chosen first.
  */
-export default function ProductCard({ product, className = '' }) {
+export default function ProductCard({ product, className = '', photoSizes = gridPhotoSizes, photoPriority = false }) {
   const [color, setColor] = useState(product.colors[0]);
   const to = `/product/${product.slug}`;
 
@@ -19,7 +21,9 @@ export default function ProductCard({ product, className = '' }) {
           type={product.type}
           color={color.hex}
           name={`${product.name} in ${color.name}`}
-          className="transition duration-700 ease-out group-hover:scale-[1.04]"
+          sizes={photoSizes}
+          priority={photoPriority}
+          className="transition-transform duration-300 ease-out motion-safe:group-hover:scale-[1.04]"
         />
         {!product.inStock && <span className="absolute left-3 top-3 rounded-full bg-brand-900 px-2.5 py-1 text-xs font-medium text-white">Sold out</span>}
         {product.inStock && product.featured && (
