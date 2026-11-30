@@ -53,7 +53,7 @@ export default function CartPage() {
           {cart.lines.map((l) => (
             <li key={l.variantId} className="flex gap-3 p-3 sm:gap-4 sm:p-4">
               <Link to={`/product/${l.slug}`} className="w-20 shrink-0 overflow-hidden  sm:w-24">
-                <ProductImage image={l.image} type={l.type} color={l.colorHex} name={`${l.name} in ${l.color}`} ratio="aspect-[4/5]" className="rounded-xl" />
+                <ProductImage image={l.image} type={l.type} color={l.colorHex} name={`${l.name} in ${l.color}`} sizes="(min-width: 640px) 96px, 80px" className="rounded-xl" />
               </Link>
               <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
                 <div className="min-w-0 flex-1">

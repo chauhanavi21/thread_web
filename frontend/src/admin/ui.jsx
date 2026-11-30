@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { admin } from '../api.js';
+import ProductImage from '../components/ProductImage.jsx';
 
 export const STATUSES = ['paid', 'processing', 'shipped', 'delivered', 'reserved', 'ready', 'collected', 'cancelled', 'expired'];
 
@@ -71,7 +72,7 @@ export function ImageField({ value, onChange, onError }) {
   return (
     <div className="flex items-start gap-4">
       <div className="grid h-28 w-24 shrink-0 place-items-center overflow-hidden rounded-xl bg-brand-200 text-center text-xs text-brand-500">
-        {value ? <img src={value} alt="" className="h-full w-full object-cover" /> : 'No photo'}
+        {value ? <ProductImage image={value} type="t-shirts" name="" ratio="aspect-[6/7]" sizes="96px" /> : 'No photo'}
       </div>
       <div className="space-y-2">
         <label className="btn btn-outline btn-sm cursor-pointer">
