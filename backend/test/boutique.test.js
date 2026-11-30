@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
 import { after, before, beforeEach, test } from 'node:test';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
+import sharp from 'sharp';
+import { uploadVariantPrefix } from '../src/imageEncoding.js';
 
 const temporaryData = mkdtempSync(path.join(tmpdir(), 'threads-boutique-'));
 process.env.THREADS_DATA_DIR = temporaryData;
@@ -48,6 +50,46 @@ async function request(route, { method = 'GET', body, userId = customer, key } =
   return { status: response.status, data: await response.json() };
 }
 const stock = (variantId) => db.prepare('SELECT stock FROM variants WHERE id = ?').get(variantId).stock;
+
+test('uploaded photos serve the original and cache the same responsive WebP for concurrent shoppers', async () => {
+  const photo = readFileSync(new URL('../../frontend/public/images/products/wrap-midi-dress.jpg', import.meta.url));
+  const upload = await fetch(`${baseURL}/admin/uploads`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'image/jpeg', Authorization: `Bearer ${signToken({ id: staff })}` },
+    body: photo,
+  });
+  assert.equal(upload.status, 201);
+  const { url } = await upload.json();
+  const original = await fetch(new URL(url, baseURL));
+  assert.deepEqual(Buffer.from(await original.arrayBuffer()), photo);
+
+  const variant = new URL(`${uploadVariantPrefix}/${path.basename(url)}/320.webp`, baseURL);
+  const responses = await Promise.all([fetch(variant), fetch(variant)]);
+  const resized = await Promise.all(responses.map(async (response) => {
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('content-type'), 'image/webp');
+    assert.equal(response.headers.get('cache-control'), 'public, max-age=31536000, immutable');
+    return Buffer.from(await response.arrayBuffer());
+  }));
+  assert.deepEqual(resized[0], resized[1]);
+  assert.equal((await sharp(resized[0]).metadata()).width, 320);
+  assert.ok(resized[0].length < photo.length);
+
+  const repeat = await fetch(variant, { method: 'HEAD' });
+  assert.equal(repeat.headers.get('etag'), responses[0].headers.get('etag'));
+  assert.equal(Number(repeat.headers.get('content-length')), resized[0].length);
+});
+
+test('responsive upload paths reject unknown widths and missing photos', async () => {
+  const filename = '0123456789abcdef01234567.jpg';
+  for (const size of ['320.webp', '321.webp']) {
+    const response = await fetch(new URL(`${uploadVariantPrefix}/${filename}/${size}`, baseURL));
+    assert.equal(response.status, 404);
+    assert.equal(response.headers.get('cache-control'), null);
+    await response.json();
+  }
+});
+
 const act = (id, action, body = {}) => request(`/admin/returns/${id}/actions`, { method: 'POST', body: { action, ...body }, userId: staff });
 async function purchase(items = [{ variantId: medium, qty: 1 }], completed = true) {
   const result = await request('/orders', { method: 'POST', body: { items, shipping } });

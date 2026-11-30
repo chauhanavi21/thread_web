@@ -2,15 +2,15 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import express, { Router } from 'express';
-import { db, dataDir, transaction } from '../db.js';
+import { db, transaction } from '../db.js';
 import { requireAdmin } from '../auth.js';
 import { HttpError, str } from '../http.js';
 import { getSettings, updateSettings } from '../settings.js';
 import { listProducts, toProducts } from './products.js';
 import { ORDER_STATUSES, allowedOrderStatuses, changeOrderStatus } from '../orderStatus.js';
 import { orderReturnCases, returnEligibility } from '../returns.js';
+import { UPLOAD_DIR } from './uploadVariants.js';
 
-export const UPLOAD_DIR = path.join(dataDir, 'uploads');
 fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 
 export { ORDER_STATUSES };
