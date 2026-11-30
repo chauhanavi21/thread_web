@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { api, money } from '../api.js';
 import { useCart } from '../context/CartContext.jsx';
 import ProductCard from '../components/ProductCard.jsx';
@@ -8,17 +8,36 @@ import Stars from '../components/Stars.jsx';
 import { Status } from '../components/Status.jsx';
 import { useAsync } from '../components/useAsync.js';
 import { useInventoryVersion } from '../context/InventoryContext.jsx';
+import { matchesVariant } from '../variants.js';
 
 const detailPhotoSizes = '(min-width: 1320px) 600px, (min-width: 1024px) calc((100vw - 120px) / 2), (min-width: 768px) calc((100vw - 88px) / 2), (min-width: 640px) calc(100vw - 48px), calc(100vw - 32px)';
 
 export default function ProductPage() {
   const { slug } = useParams();
+  const [params] = useSearchParams();
   const inventoryVersion = useInventoryVersion();
-  const { data: p, error, loading } = useAsync(() => api.product(slug), [slug, inventoryVersion]);
-  const { add, lines } = useCart();
-  const { maxQty: MAX_QTY } = useCart();
-  const [colorName, setColorName] = useState('');
-  const [size, setSize] = useState('');
+  const { data: product, error } = useAsync(() => api.product(slug), [slug, inventoryVersion]);
+  if (error) return <Status error={error} />;
+  if (!product || product.slug !== slug) return <Status loading />;
+  const size = params.get('size') || '';
+  const color = params.get('color') || '';
+  return <ProductDetail key={JSON.stringify([product.id, size, color])} product={product} requestedVariant={{ size, color }} />;
+}
+
+function ProductDetail({ product: p, requestedVariant }) {
+  const { add, lines, maxQty } = useCart();
+  const [selection, setSelection] = useState(() => {
+    const requested = Boolean(requestedVariant.size || requestedVariant.color);
+    const candidates = requested ? p.variants.filter((variant) => matchesVariant(variant, requestedVariant)) : [];
+    const preselected = candidates.find((variant) => variant.stock > 0) ?? candidates[0];
+    const firstInStock = p.variants.find((variant) => variant.stock > 0) ?? p.variants[0];
+    return {
+      colorName: preselected?.color ?? firstInStock?.color ?? '',
+      size: preselected?.size ?? (p.sizes.length === 1 ? p.sizes[0] : ''),
+      unavailable: requested && !preselected,
+    };
+  });
+  const { colorName, size } = selection;
   const [qty, setQty] = useState(1);
   const [justAdded, setJustAdded] = useState(false);
   const [showSizeHint, setShowSizeHint] = useState(false);
@@ -26,32 +45,26 @@ export default function ProductPage() {
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  // Start on the first colour that has anything in stock, with no size chosen yet.
-  useEffect(() => {
-    if (!p) return;
-    const firstInStock = p.variants.find((v) => v.stock > 0) ?? p.variants[0];
-    setColorName(firstInStock?.color ?? '');
-    setSize(p.sizes.length === 1 ? p.sizes[0] : '');
-    setQty(1);
-    setShowSizeHint(false);
-  }, [p?.id]);
-
-  if (loading && (!p || p.slug !== slug)) return <Status loading />;
-  if (error) return <Status error={error} />;
-
-  const color = p.colors.find((c) => c.name === colorName) ?? p.colors[0];
-  const variantFor = (sz) => p.variants.find((v) => v.color === color.name && v.size === sz);
+  const color = p.colors.find((c) => c.name === colorName) ?? { name: colorName, hex: p.colors[0]?.hex };
+  const variantFor = (sz) => p.variants.find((v) => v.color === colorName && v.size === sz);
   const variant = size ? variantFor(size) : null;
   const inCart = variant ? lines.find((l) => l.variantId === variant.id)?.qty ?? 0 : 0;
-  const maxMore = variant ? Math.max(0, Math.min(MAX_QTY, variant.stock) - inCart) : 0;
+  const maxMore = variant ? Math.max(0, Math.min(maxQty, variant.stock) - inCart) : 0;
+  const currentQty = Math.min(qty, Math.max(1, maxMore));
   const colorSoldOut = p.sizes.every((s) => (variantFor(s)?.stock ?? 0) === 0);
+  const selectionSoldOut = Boolean(size) && (!variant || variant.stock === 0);
+  const atBagLimit = Boolean(variant) && maxMore === 0;
+
+  const chooseVariant = (colorName, size) => {
+    setSelection({ colorName, size, unavailable: false });
+    setQty(1);
+    setShowSizeHint(false);
+    setJustAdded(false);
+  };
 
   const chooseColor = (name) => {
-    setColorName(name);
-    // Keep the size if it exists in the new colour, otherwise ask again.
-    const keep = p.variants.find((v) => v.color === name && v.size === size && v.stock > 0);
-    if (!keep) setSize(p.sizes.length === 1 ? p.sizes[0] : '');
-    setQty(1);
+    const keep = p.variants.some((v) => v.color === name && v.size === size && v.stock > 0);
+    chooseVariant(name, keep ? size : p.sizes.length === 1 ? p.sizes[0] : '');
   };
 
   const addToBag = () => {
@@ -59,7 +72,8 @@ export default function ProductPage() {
       setShowSizeHint(true);
       return;
     }
-    add(p, variant, Math.min(qty, maxMore));
+    if (maxMore === 0) return;
+    add(p, variant, currentQty);
     setJustAdded(true);
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setJustAdded(false), 1800);
@@ -86,6 +100,7 @@ export default function ProductPage() {
           <div className="mt-2"><Stars rating={p.rating} count={p.reviewCount} /></div>
           <p className="mt-4 text-3xl font-medium text-brand-900">{money(p.priceCents)}</p>
           <p className="mt-4 text-brand-600">{p.description}</p>
+          {selection.unavailable && <p className="mt-4 text-sm text-red-700" role="status">That option is no longer offered. Choose an available size or colour.</p>}
 
           <fieldset className="mt-6">
             <legend className="text-sm font-medium text-brand-800">
@@ -121,12 +136,12 @@ export default function ProductPage() {
                       type="button"
                       disabled={out}
                       aria-pressed={s === size}
-                      onClick={() => { setSize(s); setQty(1); setShowSizeHint(false); }}
+                      onClick={() => chooseVariant(colorName, s)}
                       className={`min-w-12 rounded-full border px-4 py-2 text-sm font-medium transition ${
-                        s === size
-                          ? 'border-brand-900 bg-brand-900 text-white'
-                          : out
-                            ? 'cursor-not-allowed border-brand-200 bg-brand-50 text-brand-300 line-through'
+                        out
+                          ? 'cursor-not-allowed border-brand-200 bg-brand-50 text-brand-300 line-through'
+                          : s === size
+                            ? 'border-brand-900 bg-brand-900 text-white'
                             : 'border-brand-200 bg-white text-brand-800 hover:border-brand-900'
                       }`}
                       title={out ? 'Sold out in this colour' : undefined}
@@ -146,12 +161,12 @@ export default function ProductPage() {
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <label>
                 <span className="sr-only">Quantity</span>
-                <select className="input w-24 py-3" value={qty} onChange={(e) => setQty(Number(e.target.value))} disabled={!variant || maxMore === 0}>
+                <select className="input w-24 py-3" value={currentQty} onChange={(e) => setQty(Number(e.target.value))} disabled={!variant || maxMore === 0}>
                   {Array.from({ length: Math.max(1, maxMore) }, (_, i) => <option key={i + 1}>{i + 1}</option>)}
                 </select>
               </label>
-              <button className="btn flex-1 sm:flex-none sm:px-10" onClick={addToBag} disabled={Boolean(variant) && maxMore === 0}>
-                {variant && maxMore === 0 ? 'Max in bag' : justAdded ? 'Added ✓' : 'Add to bag'}
+              <button className="btn flex-1 sm:flex-none sm:px-10" onClick={addToBag} disabled={selectionSoldOut || atBagLimit}>
+                {selectionSoldOut ? 'Sold out' : atBagLimit ? 'Max in bag' : justAdded ? 'Added ✓' : 'Add to bag'}
               </button>
             </div>
           )}

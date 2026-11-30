@@ -51,6 +51,55 @@ async function request(route, { method = 'GET', body, userId = customer, key } =
 }
 const stock = (variantId) => db.prepare('SELECT stock FROM variants WHERE id = ?').get(variantId).stock;
 
+test('catalog stock filters match a single available variant and compose with search, category and type', async () => {
+  const insertProduct = db.prepare(`
+    INSERT INTO products (slug, name, category, type, description, price_cents)
+    VALUES (?, ?, 'men', 't-shirts', 'Fictional fixture.', ?)
+  `);
+  const second = Number(insertProduct.run('boutique-second', 'Boutique Second Tee', 3000).lastInsertRowid);
+  const third = Number(insertProduct.run('boutique-third', 'Boutique Third Tee', 2000).lastInsertRowid);
+  const insertVariant = db.prepare('INSERT INTO variants (product_id, color, color_hex, size, stock) VALUES (?, ?, ?, ?, ?)');
+  insertVariant.run(productId, 'Cream', '#eeeeee', 'M', 0);
+  insertVariant.run(productId, 'Cream', '#eeeeee', 'L', 1);
+  insertVariant.run(second, 'Cream', '#eeeeee', 'M', 1);
+  insertVariant.run(third, 'Cream', '#eeeeee', 'M', 1);
+
+  const list = async (query) => {
+    const result = await request('/products?' + new URLSearchParams(query), { userId: null });
+    assert.equal(result.status, 200);
+    return result.data;
+  };
+  const ids = (products) => products.map(({ id }) => id);
+  const sort = 'price-desc';
+  assert.deepEqual(ids(await list({ size: 'M', sort })), [second, productId, third]);
+  assert.deepEqual(ids(await list({ color: 'Cream', sort })), [second, productId, third]);
+  assert.deepEqual(ids(await list({ size: 'M', color: 'Cream', sort, q: 'Boutique', category: 'men', type: 't-shirts' })), [second, third]);
+  assert.deepEqual(await list({ size: 'M', color: 'Cream', type: 'hoodies' }), []);
+  assert.deepEqual(await list({ size: 'M', color: 'Cream', q: 'Boutique Tee' }), []);
+  const [first] = await list({ color: 'Ink' });
+  assert.equal(first.id, productId);
+  assert.ok(first.variants.some(({ color, size, stock }) => color === 'Cream' && size === 'M' && stock === 0));
+});
+
+test('public catalog options include sold-out choices on visible products and exclude hidden products', async () => {
+  const hidden = Number(db.prepare(`
+    INSERT INTO products (slug, name, category, type, description, price_cents, active)
+    VALUES ('boutique-hidden', 'Hidden Tee', 'men', 't-shirts', 'Fictional fixture.', 4000, 0)
+  `).run().lastInsertRowid);
+  const insertVariant = db.prepare('INSERT INTO variants (product_id, color, color_hex, size, stock) VALUES (?, ?, ?, ?, ?)');
+  insertVariant.run(productId, 'Pearl', '#ffffff', 'XS', 0);
+  insertVariant.run(hidden, 'Crimson', '#ff0000', 'XXL', 5);
+
+  const { status, data } = await request('/products/meta', { userId: null });
+  assert.equal(status, 200);
+  assert.deepEqual(data.categories.men, [{ type: 't-shirts', count: 1 }]);
+  assert.deepEqual(data.sizes, ['M', 'L', 'XS']);
+  assert.deepEqual(data.colors, ['Ink', 'Pearl']);
+  assert.deepEqual((await request('/products?size=XS&color=Pearl', { userId: null })).data, []);
+  assert.deepEqual((await request('/products?size=XXL&color=Crimson', { userId: null })).data, []);
+  assert.equal((await request('/admin/products', { userId: staff })).data.some(({ id }) => id === hidden), true);
+});
+
 test('uploaded photos serve the original and cache the same responsive WebP for concurrent shoppers', async () => {
   const photo = readFileSync(new URL('../../frontend/public/images/products/wrap-midi-dress.jpg', import.meta.url));
   const upload = await fetch(`${baseURL}/admin/uploads`, {

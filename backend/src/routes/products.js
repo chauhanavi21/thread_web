@@ -58,7 +58,7 @@ export function toProducts(rows) {
 }
 
 /** Shared by the shop and the admin list. The shop only ever sees active products. */
-export function listProducts({ category, type, q, sort = 'featured', featured, includeInactive = false } = {}) {
+export function listProducts({ category, type, q, sort = 'featured', featured, size, color, includeInactive = false } = {}) {
   const where = [];
   const params = [];
 
@@ -78,20 +78,42 @@ export function listProducts({ category, type, q, sort = 'featured', featured, i
     params.push(like, like, like, like);
   }
 
-  const orderBy = SORTS[sort] || SORTS.featured;
+  const variantFilters = [];
+  if (typeof size === 'string' && size) {
+    variantFilters.push('v.size = ?');
+    params.push(size);
+  }
+  if (typeof color === 'string' && color) {
+    variantFilters.push('v.color = ?');
+    params.push(color);
+  }
+  if (variantFilters.length) {
+    where.push(`EXISTS (SELECT 1 FROM variants v WHERE v.product_id = p.id AND v.stock > 0 AND ${variantFilters.join(' AND ')})`);
+  }
+
+  const orderBy = typeof sort === 'string' && Object.hasOwn(SORTS, sort) ? SORTS[sort] : SORTS.featured;
   const sql = `SELECT p.* FROM products p ${where.length ? `WHERE ${where.join(' AND ')}` : ''} ORDER BY ${orderBy}`;
   return toProducts(db.prepare(sql).all(...params));
 }
 
-// GET /api/products?category=women&type=dresses&q=linen&sort=price-asc&featured=1
-router.get('/', (req, res) => res.json(listProducts(req.query)));
+router.get('/', (req, res) => {
+  const { category, type, q, sort, featured, size, color } = req.query;
+  res.json(listProducts({ category, type, q, sort, featured, size, color }));
+});
 
 // GET /api/products/meta -> categories and their product types, for building filters
 router.get('/meta', (_req, res) => {
   const rows = db.prepare('SELECT category, type, COUNT(*) AS n FROM products WHERE active = 1 GROUP BY category, type ORDER BY category, type').all();
   const categories = {};
   for (const r of rows) (categories[r.category] ||= []).push({ type: r.type, count: r.n });
-  res.json({ categories });
+  const variants = db.prepare(`
+    SELECT v.size, v.color FROM variants v
+    JOIN products p ON p.id = v.product_id
+    WHERE p.active = 1 ORDER BY v.id
+  `).all();
+  const sizes = [...new Set(variants.map(({ size }) => size))];
+  const colors = [...new Set(variants.map(({ color }) => color))].sort((a, b) => a.localeCompare(b, 'en'));
+  res.json({ categories, sizes, colors });
 });
 
 router.get('/:slug', (req, res) => {
