@@ -40,6 +40,7 @@ export default function Shop() {
 
   const types = category ? meta.data?.categories[category] ?? [] : [];
   const heading = q ? `Results for “${q}”` : category ? labels[category] ?? titleCase(category) : 'All pieces';
+  const firstPhoto = data?.slice(0, 4).find((product) => product.image);
 
   return (
     <>
@@ -80,7 +81,7 @@ export default function Shop() {
         {data && data.length === 0 && <Status>No pieces match your search.</Status>}
         {data && data.length > 0 && (
           <div className="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-3 lg:grid-cols-4">
-            {data.map((p) => <ProductCard key={p.id} product={p} />)}
+            {data.map((p) => <ProductCard key={p.id} product={p} photoPriority={p === firstPhoto} />)}
           </div>
         )}
       </div>

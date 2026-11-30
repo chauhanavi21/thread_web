@@ -9,6 +9,8 @@ import { Status } from '../components/Status.jsx';
 import { useAsync } from '../components/useAsync.js';
 import { useInventoryVersion } from '../context/InventoryContext.jsx';
 
+const detailPhotoSizes = '(min-width: 1320px) 600px, (min-width: 1024px) calc((100vw - 120px) / 2), (min-width: 768px) calc((100vw - 88px) / 2), (min-width: 640px) calc(100vw - 48px), calc(100vw - 32px)';
+
 export default function ProductPage() {
   const { slug } = useParams();
   const inventoryVersion = useInventoryVersion();
@@ -74,7 +76,7 @@ export default function ProductPage() {
 
       <div className="grid gap-6 md:grid-cols-2 md:gap-10">
         <div className="md:sticky md:top-24 md:self-start">
-          <ProductImage image={p.image} type={p.type} color={color.hex} name={`${p.name} in ${color.name}`} ratio="aspect-[4/5]" className="rounded-3xl" priority />
+          <ProductImage image={p.image} type={p.type} color={color.hex} name={`${p.name} in ${color.name}`} className="rounded-3xl" sizes={detailPhotoSizes} priority />
           <p className="mt-2 text-xs text-brand-500">Photo is for illustration and may not show the colour you pick.</p>
         </div>
 

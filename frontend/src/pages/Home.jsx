@@ -10,6 +10,9 @@ import { Status } from '../components/Status.jsx';
 import { useAsync } from '../components/useAsync.js';
 import { useInventoryVersion } from '../context/InventoryContext.jsx';
 
+const heroPhotoSizes = '(min-width: 1320px) 578px, (min-width: 1024px) calc((100vw - 136px) / 2.05), (min-width: 640px) calc(100vw - 48px), calc(100vw - 32px)';
+const sliderPhotoSizes = '(min-width: 1320px) 292px, (min-width: 1024px) 23.5vw, (min-width: 768px) 31vw, (min-width: 640px) 40vw, 68vw';
+
 function Subscribe() {
   const [done, setDone] = useState(false);
   return (
@@ -66,7 +69,7 @@ export default function Home() {
         </div>
 
         <div className="relative animate-fade-in [animation-delay:150ms]">
-          <ProductImage image={heroProduct?.image} type={heroProduct?.type ?? 'dresses'} color="#b4532a" name={heroProduct?.name ?? ''} ratio="aspect-[4/5] sm:aspect-[5/6] lg:aspect-[4/5]" className="rounded-3xl" priority />
+          <ProductImage image={heroProduct?.image} type={heroProduct?.type ?? 'dresses'} color="#b4532a" name={heroProduct?.name ?? ''} ratio="aspect-[4/5] sm:aspect-[5/6] lg:aspect-[4/5]" className="rounded-3xl" sizes={heroPhotoSizes} priority />
           {heroProduct && (
             <Link
               to={`/product/${heroProduct.slug}`}
@@ -108,7 +111,7 @@ export default function Home() {
           <Slider label="new arrivals">
             {slides.map((p) => (
               <div key={p.id} className="w-[68%] shrink-0 snap-start sm:w-[40%] md:w-[31%] lg:w-[23.5%]">
-                <ProductCard product={p} />
+                <ProductCard product={p} photoSizes={sliderPhotoSizes} />
               </div>
             ))}
           </Slider>
@@ -119,7 +122,7 @@ export default function Home() {
       <section className="page mt-20 sm:mt-28">
         <Reveal className="relative overflow-hidden rounded-3xl bg-brand-900 text-white">
           <div className="grid items-stretch lg:grid-cols-2">
-            <ProductImage image={bannerProduct?.image} type={bannerProduct?.type ?? 'dresses'} color="#b4532a" name="" ratio="aspect-[5/4] lg:aspect-auto lg:h-full" className="lg:min-h-[420px]" />
+            <ProductImage image={bannerProduct?.image} type={bannerProduct?.type ?? 'dresses'} color="#b4532a" name="" ratio="aspect-[5/4] lg:aspect-auto lg:h-full" sizes="(min-width: 1320px) 620px, (min-width: 1024px) 50vw, 100vw" className="lg:min-h-[420px]" />
             <div className="flex flex-col justify-center gap-5 p-8 sm:p-12">
               <span className="grid h-12 w-12 place-items-center rounded-full bg-accent-500 text-lg font-semibold">%</span>
               <h2 className="text-4xl !text-white sm:text-5xl">{accent(settings.bannerTitle)}</h2>
@@ -137,7 +140,7 @@ export default function Home() {
           {categories.map((c, i) => (
             <Reveal key={c.key} delay={i * 100}>
               <Link to={`/shop?category=${c.key}`} className="group relative block overflow-hidden rounded-3xl">
-                <ProductImage image={c.image} type="t-shirts" name="" ratio="aspect-[4/3] sm:aspect-[3/4]" className="transition duration-700 group-hover:scale-105" />
+                <ProductImage image={c.image} type="t-shirts" name="" ratio="aspect-[4/3] sm:aspect-[3/4]" sizes={categories.length === 1 ? '100vw' : `(min-width: 640px) ${categories.length === 2 ? 50 : 33}vw, 100vw`} className="transition-transform duration-300 ease-out motion-safe:group-hover:scale-105" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/5 to-transparent" />
                 <div className="absolute inset-x-0 bottom-0 flex items-end justify-between p-6 text-white">
                   <div>
