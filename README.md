@@ -147,6 +147,19 @@ Browser (React)  ──/api──▶  Vite proxy  ──▶  Express API  ──
 
 **The JWT signing key** comes from the `JWT_SECRET` environment variable if set. Otherwise one is generated on first run and saved in `backend/data/jwt.secret`. That file and the database are git-ignored.
 
+### Order-history load
+
+Run `npm run load:order-history` from `backend` to start a disposable loopback
+server with 25,000 archive orders and 80 orders for the requesting customer.
+Four clients make 32 requests and verify the customer’s items and newest-first
+order. Across three local runs on each revision, median p95 went from 189.55 ms
+to 53.53 ms and median throughput from 25.4 to 93.7 requests/second.
+
+SQLite now looks up each order’s lines by `order_id` and uses the customer and
+sales channel index for newest-first histories. The query plan uses both indexes
+and avoids a temporary sort. The indexes are created when an existing database
+opens.
+
 ## Project layout
 
 ```
