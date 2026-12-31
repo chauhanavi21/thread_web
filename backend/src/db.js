@@ -102,6 +102,7 @@ db.exec(`
     price_cents INTEGER NOT NULL,
     qty         INTEGER NOT NULL CHECK (qty > 0)
   );
+  CREATE INDEX IF NOT EXISTS idx_order_items_order ON order_items (order_id);
 
   CREATE TABLE IF NOT EXISTS return_cases (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -151,6 +152,7 @@ addColumn('orders', 'pickup_expires_at', 'TEXT');
 addColumn('orders', 'pickup_location', 'TEXT');
 addColumn('orders', 'pickup_instructions', 'TEXT');
 db.exec('CREATE INDEX IF NOT EXISTS idx_orders_pickup_expiry ON orders(fulfillment, status, pickup_expires_at)');
+db.exec('CREATE INDEX IF NOT EXISTS idx_orders_user_channel ON orders(user_id, channel)');
 // Historical deliveries did not record a completion time; retain their original
 // creation time as the conservative start of the return window.
 db.exec("UPDATE orders SET completed_at = created_at WHERE status = 'delivered' AND completed_at IS NULL");
